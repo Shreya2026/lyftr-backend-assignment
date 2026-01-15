@@ -1,8 +1,19 @@
 # Webhook Message Service
 
-FastAPI backend service for ingesting and querying webhook messages with HMAC signature verification.
+## Project Overview
 
-## Running the Service
+FastAPI backend service for ingesting and querying webhook messages with HMAC signature verification. The service provides idempotent message storage with SQLite, Prometheus metrics, structured JSON logging, and comprehensive health checks.
+
+**Key Features:**
+- HMAC-SHA256 signature verification for webhook security
+- Idempotent message ingestion (duplicate detection)
+- Paginated message retrieval with filters
+- Real-time analytics via `/stats` endpoint
+- Prometheus-style metrics
+- Structured JSON logging
+- Docker-based deployment
+
+## How to Run
 
 ### Prerequisites
 
@@ -11,11 +22,12 @@ FastAPI backend service for ingesting and querying webhook messages with HMAC si
 ### Start the Service
 
 ```bash
-# Set required environment variable
-export WEBHOOK_SECRET=your_secret_key_here
+# Set required environment variables
+export WEBHOOK_SECRET=testsecret
+export DATABASE_URL=sqlite:////data/app.db
 
 # Start the service
-docker-compose up -d
+make up
 ```
 
 **Service URLs:**
@@ -26,20 +38,32 @@ docker-compose up -d
 ### Stop the Service
 
 ```bash
+make down
+# or
 docker-compose down
 ```
 
 ### Environment Variables
 
+Create a `.env` file from the template:
+
 ```bash
-WEBHOOK_SECRET=your_secret_key_here  # Required
-DATABASE_PATH=/data/app.db           # Default
-LOG_LEVEL=INFO                       # Default
-ENABLE_METRICS=true                  # Default
+cp .env.example .env
 ```
 
-# Or using Make
-make down
+**Required:**
+```bash
+WEBHOOK_SECRET=testsecret            # Required for HMAC verification
+```
+
+**Optional (with defaults):**
+```bash
+DATABASE_PATH=/data/app.db           # SQLite database path
+DATABASE_URL=sqlite:////data/app.db  # Database URL
+LOG_LEVEL=INFO                       # Logging level
+ENABLE_METRICS=true                  # Enable /metrics endpoint
+HOST=0.0.0.0                         # Server host
+PORT=8000                            # Server port
 ```
 
 ## API Endpoints
@@ -238,4 +262,4 @@ webhook_requests_total{status="invalid_signature"} 1
 
 ## Setup Used
 
-VSCode + Copilot + occasional ChatGPT prompts
+VSCode + Docker + Copilot + occasional ChatGPT prompts
