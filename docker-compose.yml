@@ -1,0 +1,35 @@
+version: '3.8'
+
+services:
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: webhook-api
+    ports:
+      - "8000:8000"
+    environment:
+      # CRITICAL: Pass WEBHOOK_SECRET from host environment or .env file
+      # If not set, the container will fail readiness checks (503)
+      WEBHOOK_SECRET: ${WEBHOOK_SECRET:?WEBHOOK_SECRET must be set in environment or .env file}
+      # Database configuration
+      DATABASE_PATH: ${DATABASE_PATH:-/data/app.db}
+      DATABASE_URL: ${DATABASE_URL:-sqlite:////data/app.db}
+      # Application configuration
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+      ENABLE_METRICS: ${ENABLE_METRICS:-true}
+      HOST: ${HOST:-0.0.0.0}
+      PORT: ${PORT:-8000}
+    volumes:
+      - data:/data
+    restart: unless-stopped
+    healthcheck:
+      # Use readiness endpoint which checks WEBHOOK_SECRET is configured
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health/ready')"]
+      interval: 30s
+      timeout: 3s
+      retries: 3
+      start_period: 10s
+
+volumes:
+  data:

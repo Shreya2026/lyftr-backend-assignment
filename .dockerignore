@@ -1,0 +1,22 @@
+# Dockerignore
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+*.so
+*.egg
+*.egg-info/
+dist/
+build/
+.git/
+.gitignore
+.env
+data/
+*.db
+README.md
+Makefile
+docker-compose.yml
+tests/
+.vscode/
+.idea/
